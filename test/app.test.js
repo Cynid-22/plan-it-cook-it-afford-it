@@ -283,6 +283,47 @@ describe("app error handling", () => {
     }
   });
 
+  test("stops calling the AI once the daily limit is used, and resets the next day", async () => {
+    let currentTime = new Date("2026-12-10T12:00:00Z");
+    let aiCalls = 0;
+    const { server, baseUrl } = await startServer(
+      async () => {
+        aiCalls += 1;
+        return makeSamplePlan();
+      },
+      { dailyAiRequestLimit: 2, now: () => currentTime },
+    );
+    try {
+      assert.equal((await postJson(baseUrl, "/api/plan", { ...makePreferences(), budget: -1 })).status, 400);
+      const statuses = [];
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        statuses.push((await postJson(baseUrl, "/api/plan", makePreferences())).status);
+      }
+      assert.deepEqual(statuses, [200, 200, 503]);
+      assert.equal(aiCalls, 2);
+      currentTime = new Date("2026-12-11T00:00:01Z");
+      assert.equal((await postJson(baseUrl, "/api/plan", makePreferences())).status, 200);
+    } finally {
+      server.close();
+    }
+  });
+
+  test("behind one proxy, a faked X-Forwarded-For entry cannot dodge the rate limit", async () => {
+    const { server, baseUrl } = await startServer(async () => makeSamplePlan(), { rateLimitMax: 2, trustProxyHops: 1 });
+    try {
+      const statuses = [];
+      for (const fakeClient of ["1.1.1.1", "2.2.2.2", "3.3.3.3"]) {
+        const response = await postJson(baseUrl, "/api/plan", makePreferences(), { "x-forwarded-for": `${fakeClient}, 203.0.113.7` });
+        statuses.push(response.status);
+      }
+      assert.deepEqual(statuses, [200, 200, 429]);
+      const otherVisitor = await postJson(baseUrl, "/api/plan", makePreferences(), { "x-forwarded-for": "198.51.100.9" });
+      assert.equal(otherVisitor.status, 200);
+    } finally {
+      server.close();
+    }
+  });
+
   test("blocked cross-site requests do not use up the rate limit", async () => {
     const { server, baseUrl } = await startServer(async () => makeSamplePlan(), { rateLimitMax: 2 });
     try {

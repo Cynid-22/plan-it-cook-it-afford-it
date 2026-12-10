@@ -61,6 +61,9 @@ npm test
 | `PORT` | `3000` | Port the app listens on |
 | `HOST` | `127.0.0.1` | Network interface. Leave this alone unless you know you need it |
 | `ALLOWED_HOSTS` | none | Extra `host:port` values to accept, comma separated |
+| `DAILY_AI_REQUEST_LIMIT` | `200` | Most AI requests the whole site sends to Google per day (UTC) |
+| `TRUST_PROXY_HOPS` | `0` | Number of proxies in front of the app, so rate limits see real visitor IPs. `1` on Render |
+| `RENDER_EXTERNAL_HOSTNAME` | set by Render | Render's public hostname, added to the allowed hosts automatically |
 
 ## Security and privacy
 
@@ -70,8 +73,8 @@ npm test
 - Only the `public/` folder is served, so `.env` and the source files cannot be downloaded.
 
 **Network access**
-- The server listens on `127.0.0.1` only, so other devices on your network cannot reach it.
-- Requests whose `Host` header is not localhost are rejected, which blocks DNS rebinding.
+- Run locally, the server listens on `127.0.0.1` only, so other devices on your network cannot reach it.
+- Requests whose `Host` header is not on the allowed list (localhost, plus the public hostname when deployed) are rejected, which blocks DNS rebinding.
 - Cross-site API requests are rejected and CORS is not enabled.
 
 **Input**
@@ -84,7 +87,8 @@ npm test
 - A strict Content Security Policy blocks inline scripts, outside scripts and framing.
 
 **Abuse and errors**
-- The API allows 20 requests per 15 minutes per IP, plus a cap on simultaneous AI requests, which protects your free-tier quota.
+- The API allows 20 requests per 15 minutes per IP, at most 3 AI requests at once and a daily cap for the whole site (`DAILY_AI_REQUEST_LIMIT`), which protects your quota.
+- Behind a proxy, only the configured number of hops is trusted (`TRUST_PROXY_HOPS`), so a faked `X-Forwarded-For` header cannot get around the rate limit.
 - Error messages are generic. Google's error details and stack traces never reach the browser.
 
 **Privacy**
@@ -99,8 +103,22 @@ npm test
 ### Keeping your key safe
 
 - Never commit `.env`, share it, paste your key into chat or put it in the code. If a key leaks, delete it in Google AI Studio and create a new one.
-- This folder is inside OneDrive, which uploads `.env` to the cloud. To avoid that, move the project to a folder outside OneDrive, or exclude it from syncing.
-- Do not deploy this to the public internet as is. It is built for running on your own computer. A public deployment would need HTTPS, user authentication and per-user quotas.
+- If your project folder syncs to a cloud drive such as OneDrive or Dropbox, `.env` is uploaded too. Keep the project outside synced folders, or exclude it from syncing.
+
+## Deploying on Render
+
+The app needs a running Node server to keep the key secret, so a static host such as GitHub Pages cannot run it. A GitHub Actions secret does not help either: it is only available while a workflow runs, and anything a Pages build writes into the site is public.
+
+1. Sign in to [Render](https://render.com) with GitHub and choose **New**, then **Blueprint**.
+2. Pick this repository. Render reads `render.yaml` and creates a free web service.
+3. When Render asks for `GEMINI_API_KEY`, paste your key there. It is stored encrypted by Render and never enters the repository.
+4. Deploy. The site appears at `https://<service-name>.onrender.com`.
+
+Things to know:
+- Anyone with the link can use the site, up to the daily cap. There are no user accounts.
+- The free tier sleeps after 15 minutes without visitors, so the first visit after that takes about a minute.
+- Render keeps its own connection logs, such as IP addresses, which the privacy notice mentions.
+- The EEA, Switzerland and UK restriction is a checkbox the visitor confirms, not a technical block.
 
 ## Accessibility, privacy and legal requirements
 
@@ -159,6 +177,7 @@ You should also check that the project name does not infringe a trademark.
 
 ```
 server.js           starts the app, loads .env
+render.yaml         Render blueprint for the public deployment
 src/app.js          Express app, security middleware, API routes
 src/gemini.js       Gemini REST client with timeouts and retries
 src/prompts.js      system instructions and response schemas

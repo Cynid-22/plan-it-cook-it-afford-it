@@ -7,6 +7,9 @@ const MODEL_NAME_PATTERN = /^[a-z0-9][a-z0-9.-]{0,63}$/;
 const API_KEY_PATTERN = /^[A-Za-z0-9._~+/=-]{20,512}$/;
 const PLACEHOLDER_KEY = "paste-your-key-here";
 const MAX_PORT = 65535;
+const DEFAULT_DAILY_AI_REQUEST_LIMIT = 200;
+const MAX_DAILY_AI_REQUEST_LIMIT = 100000;
+const MAX_TRUST_PROXY_HOPS = 5;
 
 export class ConfigError extends Error {}
 
@@ -16,6 +19,14 @@ function parsePort(rawPort) {
     throw new ConfigError("PORT must be a whole number between 1 and 65535.");
   }
   return port;
+}
+
+function parseWholeNumber(rawValue, defaultValue, min, max, name) {
+  const value = Number((rawValue ?? "").toString().trim() || defaultValue);
+  if (!Number.isInteger(value) || value < min || value > max) {
+    throw new ConfigError(`${name} must be a whole number between ${min} and ${max}.`);
+  }
+  return value;
 }
 
 function parseExtraHosts(rawHosts) {
@@ -52,7 +63,20 @@ export function loadConfig(env = process.env) {
 
   const port = parsePort(env.PORT);
   const host = (env.HOST ?? "").trim() || DEFAULT_HOST;
-  const allowedHosts = [`localhost:${port}`, `127.0.0.1:${port}`, ...parseExtraHosts(env.ALLOWED_HOSTS)];
+  const allowedHosts = [
+    `localhost:${port}`,
+    `127.0.0.1:${port}`,
+    ...parseExtraHosts(env.ALLOWED_HOSTS),
+    ...parseExtraHosts(env.RENDER_EXTERNAL_HOSTNAME),
+  ];
+  const dailyAiRequestLimit = parseWholeNumber(
+    env.DAILY_AI_REQUEST_LIMIT,
+    DEFAULT_DAILY_AI_REQUEST_LIMIT,
+    1,
+    MAX_DAILY_AI_REQUEST_LIMIT,
+    "DAILY_AI_REQUEST_LIMIT",
+  );
+  const trustProxyHops = parseWholeNumber(env.TRUST_PROXY_HOPS, 0, 0, MAX_TRUST_PROXY_HOPS, "TRUST_PROXY_HOPS");
 
-  return { apiKey, model, fallbackModel, port, host, allowedHosts };
+  return { apiKey, model, fallbackModel, port, host, allowedHosts, dailyAiRequestLimit, trustProxyHops };
 }

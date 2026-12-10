@@ -26,13 +26,21 @@ const generateJson = createGeminiClient({
     console.warn(`${model} is busy (HTTP ${httpStatus}), trying fallback model ${fallbackModel}.`);
   },
 });
-const app = createApp({ generateJson, allowedHosts: config.allowedHosts });
+const app = createApp({
+  generateJson,
+  allowedHosts: config.allowedHosts,
+  dailyAiRequestLimit: config.dailyAiRequestLimit,
+  trustProxyHops: config.trustProxyHops,
+});
+const LOCAL_HOST_COUNT = 2;
+const hasPublicHostnames = config.allowedHosts.length > LOCAL_HOST_COUNT;
 
 const server = app.listen(config.port, config.host, () => {
   console.log(`Plan It, Cook It, Afford It is running at http://localhost:${config.port}`);
   const fallbackText = config.fallbackModel ? `, falling back to ${config.fallbackModel} when busy` : "";
   console.log(`Using model ${config.model}${fallbackText}. Press Ctrl+C to stop.`);
-  if (!LOOPBACK_HOSTS.has(config.host)) {
+  console.log(`Daily AI request limit: ${config.dailyAiRequestLimit}.`);
+  if (!LOOPBACK_HOSTS.has(config.host) && !hasPublicHostnames) {
     console.warn(`Warning: HOST is ${config.host}, so other devices may reach this app and use your API quota. Remove HOST from .env unless you need this.`);
   }
 });

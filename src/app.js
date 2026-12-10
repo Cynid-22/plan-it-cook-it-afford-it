@@ -23,19 +23,22 @@ const DEFAULT_RATE_LIMIT_MAX = 20;
 const DEFAULT_MAX_CONCURRENT_AI_REQUESTS = 3;
 const MISCONFIGURATION_STATUSES = new Set([400, 401, 403, 404]);
 const STATIC_CACHE_SECONDS = 0;
+const DEFAULT_DAILY_AI_REQUEST_LIMIT = 200;
+const DEFAULT_TRUST_PROXY_HOPS = 0;
 
 const MESSAGES = {
-  badHost: "This server only accepts requests addressed to localhost.",
+  badHost: "This server does not accept requests for this address.",
   badOrigin: "Cross-site requests are not allowed.",
   needsJson: "Requests must be sent as JSON.",
   tooLarge: "The request is too large.",
   badJson: "The request body is not valid JSON.",
   rateLimited: "Too many requests. Please wait a few minutes and try again.",
   busy: "The planner is busy with other requests. Please try again in a moment.",
+  dailyLimit: "The planner has reached its limit for today. Please try again tomorrow.",
   quota: "The AI service is at its free-tier limit right now. Wait a minute and try again.",
   overloaded: "Google's AI models are overloaded right now. This is usually temporary. Wait a minute and try again.",
   blocked: "The AI declined to answer this request. Try rewording your ingredients or preferences.",
-  aiMisconfigured: "The server's AI settings look wrong. Check GEMINI_API_KEY and GEMINI_MODEL in the .env file, then restart.",
+  aiMisconfigured: "The server's AI settings look wrong. The site owner needs to check GEMINI_API_KEY and GEMINI_MODEL.",
   aiUnavailable: "The AI service is unavailable right now. Please try again shortly.",
   aiBadAnswer: "The AI returned an incomplete plan. Please try again.",
   notFound: "Not found.",
@@ -95,6 +98,23 @@ function limitConcurrency(maxConcurrent) {
   };
 }
 
+function createDailyBudget(limit, now) {
+  let day = "";
+  let used = 0;
+  return {
+    tryConsume() {
+      const today = now().toISOString().slice(0, 10);
+      if (today !== day) {
+        day = today;
+        used = 0;
+      }
+      if (used >= limit) return false;
+      used += 1;
+      return true;
+    },
+  };
+}
+
 function cancelWhenClientLeaves(response) {
   const controller = new AbortController();
   response.on("close", () => {
@@ -124,10 +144,13 @@ export function createApp({
   rateLimitWindowMs = DEFAULT_RATE_LIMIT_WINDOW_MS,
   rateLimitMax = DEFAULT_RATE_LIMIT_MAX,
   maxConcurrentAiRequests = DEFAULT_MAX_CONCURRENT_AI_REQUESTS,
+  dailyAiRequestLimit = DEFAULT_DAILY_AI_REQUEST_LIMIT,
+  trustProxyHops = DEFAULT_TRUST_PROXY_HOPS,
+  now = () => new Date(),
 }) {
   const app = express();
   app.disable("x-powered-by");
-  app.set("trust proxy", false);
+  app.set("trust proxy", trustProxyHops > 0 ? trustProxyHops : false);
 
   app.use(
     helmet({
@@ -182,10 +205,12 @@ export function createApp({
   );
 
   const aiConcurrencyLimit = limitConcurrency(maxConcurrentAiRequests);
+  const dailyBudget = createDailyBudget(dailyAiRequestLimit, now);
 
   api.post("/plan", requireJson, express.json({ limit: PLAN_BODY_LIMIT, strict: true }), aiConcurrencyLimit, async (request, response, next) => {
     try {
       const preferences = validatePlanRequest(request.body);
+      if (!dailyBudget.tryConsume()) return sendError(response, 503, MESSAGES.dailyLimit);
       const rawPlan = await generateJson({
         systemInstruction: SYSTEM_INSTRUCTION,
         userText: buildPlanPrompt(preferences),
@@ -201,6 +226,7 @@ export function createApp({
   api.post("/swap", requireJson, express.json({ limit: SWAP_BODY_LIMIT, strict: true }), aiConcurrencyLimit, async (request, response, next) => {
     try {
       const swapRequest = validateSwapRequest(request.body);
+      if (!dailyBudget.tryConsume()) return sendError(response, 503, MESSAGES.dailyLimit);
       const rawSwap = await generateJson({
         systemInstruction: SYSTEM_INSTRUCTION,
         userText: buildSwapPrompt(swapRequest),

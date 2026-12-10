@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="A week of cheap, simple meals built from what is already in your kitchen, with a grocery list and prep schedule.">
+  <title>Plan It, Cook It, Afford It</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/gabarito-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <h1 class="wordmark">Plan It, Cook It, Afford It</h1>
+      <p class="tagline">A week of cheap, simple meals built from what is already in your kitchen. For adult college students (18 and over).</p>
+    </div>
+  </header>
+
+  <main id="main" class="container" tabindex="-1">
+    <div class="planner-layout">
+      <section class="notice" aria-label="Before you start">
+        <h2>Before you start</h2>
+        <ul>
+          <li>You must be 18 or older to use this app. It is not offered to users in the European Economic Area, Switzerland or the United Kingdom.</li>
+          <li>Your answers, including any dietary needs and allergies, are sent to Google’s Gemini API to build the plan. On the free tier Google may use them to improve its products, and human reviewers may read them. Only enter food and kitchen details. Do not enter your name or other personal information.</li>
+          <li>Nothing is saved by this app. There are no accounts, cookies or tracking. Your plan disappears when you close or refresh the page.</li>
+          <li>AI can be confidently wrong about cooking temperatures, allergens and substitutions. This is not medical, nutrition or allergy advice. Check food labels and verify with the USDA or FDA.</li>
+        </ul>
+      </section>
+
+      <section id="planner" class="planner-card" aria-labelledby="planner-title">
+        <h2 id="planner-title" tabindex="-1">Tell us about your kitchen</h2>
+        <form id="planner-form" class="form-grid" novalidate>
+          <div class="field span-all">
+            <label for="budget">Weekly grocery budget (US dollars)</label>
+            <input id="budget" name="budget" type="number" inputmode="decimal" min="5" max="500" step="1" value="40" required>
+            <p class="hint">Between $5 and $500.</p>
+          </div>
+
+          <div class="field">
+            <label for="ingredients">Ingredients you already have</label>
+            <textarea id="ingredients" name="ingredients" rows="3" maxlength="2500" placeholder="eggs, rice, frozen broccoli, half an onion, canned black beans"></textarea>
+            <p class="hint">Separate items with commas or new lines.</p>
+            <div class="examples" role="group" aria-labelledby="ingredient-examples-label">
+              <span id="ingredient-examples-label" class="examples-label">Try an example:</span>
+              <button type="button" class="example-button" data-example-target="ingredients" data-example="dorm-pantry" data-example-field="your ingredients">Dorm pantry</button>
+              <button type="button" class="example-button" data-example-target="ingredients" data-example="fridge-leftovers" data-example-field="your ingredients">Fridge leftovers</button>
+              <button type="button" class="example-button" data-example-target="ingredients" data-example="vegetarian" data-example-field="your ingredients">Vegetarian staples</button>
+            </div>
+            <p id="ingredients-examples-status" class="visually-hidden" aria-live="polite"></p>
+          </div>
+
+          <div class="field">
+            <label for="seasonings">Seasonings and condiments you have</label>
+            <textarea id="seasonings" name="seasonings" rows="3" maxlength="1500" placeholder="salt, pepper, garlic powder, soy sauce, hot sauce"></textarea>
+            <div class="examples" role="group" aria-labelledby="seasoning-examples-label">
+              <span id="seasoning-examples-label" class="examples-label">Try an example:</span>
+              <button type="button" class="example-button" data-example-target="seasonings" data-example="basics" data-example-field="your seasonings">Just the basics</button>
+              <button type="button" class="example-button" data-example-target="seasonings" data-example="soy-and-ginger" data-example-field="your seasonings">Soy and ginger</button>
+              <button type="button" class="example-button" data-example-target="seasonings" data-example="tex-mex" data-example-field="your seasonings">Tex-Mex</button>
+            </div>
+            <p id="seasonings-examples-status" class="visually-hidden" aria-live="polite"></p>
+          </div>
+
+          <fieldset class="field span-all">
+            <legend>Which meals should we plan each day?</legend>
+            <div class="choices">
+              <label><input type="checkbox" name="mealTypes" value="breakfast" checked> Breakfast</label>
+              <label><input type="checkbox" name="mealTypes" value="lunch" checked> Lunch</label>
+              <label><input type="checkbox" name="mealTypes" value="dinner" checked> Dinner</label>
+              <label><input type="checkbox" name="mealTypes" value="snack"> Snack</label>
+            </div>
+            <p class="hint" id="meal-count" aria-live="polite"></p>
+          </fieldset>
+
+          <fieldset class="field span-all">
+            <legend>Kitchen equipment you can use</legend>
+            <div class="choices">
+              <label><input type="checkbox" name="equipment" value="stovetop" checked> Stovetop</label>
+              <label><input type="checkbox" name="equipment" value="oven"> Oven</label>
+              <label><input type="checkbox" name="equipment" value="microwave" checked> Microwave</label>
+              <label><input type="checkbox" name="equipment" value="air fryer"> Air fryer</label>
+              <label><input type="checkbox" name="equipment" value="toaster oven"> Toaster oven</label>
+              <label><input type="checkbox" name="equipment" value="rice cooker"> Rice cooker</label>
+              <label><input type="checkbox" name="equipment" value="slow cooker"> Slow cooker</label>
+              <label><input type="checkbox" name="equipment" value="pressure cooker"> Pressure cooker</label>
+              <label><input type="checkbox" name="equipment" value="blender"> Blender</label>
+              <label><input type="checkbox" name="equipment" value="electric kettle"> Electric kettle</label>
+            </div>
+          </fieldset>
+
+          <div class="field">
+            <label for="dietary-needs">Dietary needs (optional)</label>
+            <input id="dietary-needs" name="dietaryNeeds" type="text" maxlength="600" placeholder="vegetarian, halal, no pork" autocomplete="off">
+          </div>
+
+          <div class="field">
+            <label for="allergies">Allergies or foods to avoid (optional)</label>
+            <input id="allergies" name="allergies" type="text" maxlength="600" placeholder="peanuts, shellfish" autocomplete="off">
+          </div>
+
+          <fieldset class="field confirm span-all">
+            <legend>Confirm before you continue</legend>
+            <label class="consent">
+              <input id="age-confirmed" type="checkbox" required>
+              I am 18 or older and I am not in the European Economic Area, Switzerland or the United Kingdom.
+            </label>
+            <label class="consent">
+              <input id="consent" type="checkbox" required>
+              I agree that my answers, including any dietary needs and allergies, are sent to Google’s Gemini API to build my plan, and I will double-check the plan for safety.
+            </label>
+            <p class="hint">Read the <a href="/privacy.html">privacy notice</a> and <a href="/terms.html">terms of use</a>.</p>
+          </fieldset>
+
+          <div class="actions span-all">
+            <button id="generate-button" type="submit" class="primary">Build my 7-day plan</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+    <div id="error" class="error" role="alert" hidden></div>
+
+    <section id="results" aria-labelledby="results-title" hidden>
+      <div class="results-toolbar">
+        <h2 id="results-title" tabindex="-1">Your week</h2>
+        <div class="toolbar-buttons">
+          <button id="edit-button" type="button">Change my answers</button>
+          <button id="print-button" type="button">Print plan</button>
+        </div>
+      </div>
+
+      <div id="summary" class="summary"></div>
+
+      <h3>Meal plan</h3>
+      <div id="week" class="week"></div>
+
+      <h3>Grocery list</h3>
+      <div id="grocery" class="well"></div>
+
+      <h3>Prep schedule</h3>
+      <div id="prep"></div>
+
+      <h3>Recipes</h3>
+      <p class="allergy-limit" role="note"><strong>About the allergy check:</strong> it only matches ingredient names against the allergies you entered. It can miss hidden allergens, brand differences and cross-contamination, and a recipe without a warning is not guaranteed safe. Always read the labels.</p>
+      <p class="hint">Something too pricey or not your taste? Use the swap controls on any recipe and the grocery list updates to match.</p>
+      <div id="recipes" class="recipes"></div>
+    </section>
+
+    <section class="reference" aria-labelledby="temps-title">
+      <h2 id="temps-title">Safe minimum internal temperatures</h2>
+      <p>Fixed reference from the USDA, not generated by AI. Use a food thermometer in the thickest part of the food.</p>
+      <table>
+        <thead>
+          <tr><th scope="col">Food</th><th scope="col">Cook to at least</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Chicken and turkey (whole, pieces, ground)</td><td>165&nbsp;&deg;F</td></tr>
+          <tr><td>Ground beef, pork, veal and lamb</td><td>160&nbsp;&deg;F</td></tr>
+          <tr><td>Beef, pork, veal and lamb steaks, chops and roasts</td><td>145&nbsp;&deg;F, then rest 3 minutes</td></tr>
+          <tr><td>Fish and shellfish</td><td>145&nbsp;&deg;F</td></tr>
+          <tr><td>Egg dishes</td><td>160&nbsp;&deg;F</td></tr>
+          <tr><td>Leftovers and casseroles</td><td>165&nbsp;&deg;F</td></tr>
+        </tbody>
+      </table>
+      <p class="hint">Refrigerate leftovers within 2 hours. Source: <a href="https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures" target="_blank" rel="noopener noreferrer">FoodSafety.gov safe minimum internal temperatures chart</a>.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>CNIT 11000 Capstone Project. Meal plans are AI-generated estimates. Prices vary by store and region, and recipes may not fit every culture or diet.</p>
+      <nav aria-label="Legal and accessibility">
+        <ul class="footer-links">
+          <li><a href="/privacy.html">Privacy notice</a></li>
+          <li><a href="/terms.html">Terms of use</a></li>
+          <li><a href="/accessibility.html">Accessibility statement</a></li>
+        </ul>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

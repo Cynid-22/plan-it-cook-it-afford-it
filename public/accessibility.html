@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Accessibility statement - Plan It, Cook It, Afford It</title>
+  <meta name="description" content="How the Plan It, Cook It, Afford It meal planner meets WCAG 2.2 AA and how to report a barrier.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <p class="wordmark">Plan It, Cook It, Afford It</p>
+      <a class="back-link" href="/">Back to the meal planner</a>
+    </div>
+  </header>
+
+  <main id="main" class="container legal" tabindex="-1">
+    <h1>Accessibility statement</h1>
+    <p>Last updated: December 10, 2026</p>
+    <p>We want everyone to be able to use Plan It, Cook It, Afford It, including people who use screen readers, keyboards, magnification or other assistive technology.</p>
+
+    <h2>Standard</h2>
+    <p>The app aims to meet the <a href="https://www.w3.org/TR/WCAG22/" rel="noopener noreferrer">Web Content Accessibility Guidelines (WCAG) 2.2</a> at Level AA. This includes WCAG 2.1 Level AA, the technical standard in the US Department of Justice’s rule for web content under Title II of the Americans with Disabilities Act.</p>
+
+    <h2>What we did</h2>
+    <ul>
+      <li>Every form field has a visible label, and errors name the problem and move focus to the field that needs fixing.</li>
+      <li>Everything works with a keyboard alone, with a visible focus outline and a “Skip to main content” link.</li>
+      <li>When a plan is ready, focus moves to the results so screen reader users know it arrived. Progress and swap updates are announced as status messages.</li>
+      <li>Text and control borders meet WCAG contrast ratios.</li>
+      <li>The layout works at 320 pixels wide and at 200% zoom without sideways scrolling.</li>
+      <li>Smooth scrolling is turned off when your system asks for reduced motion.</li>
+      <li>Allergy warnings and budget status use text, not color alone.</li>
+      <li>There are no time limits. A plan can take up to a minute to build, and the page says so while you wait.</li>
+    </ul>
+
+    <h2>How we tested</h2>
+    <ul>
+      <li>Automated testing with axe-core 4.14 against WCAG 2.0, 2.1 and 2.2 Level A and AA rules, on the form, a generated plan and a plan after a recipe swap. No violations were found.</li>
+      <li>Manual checks of keyboard use, focus order, focus visibility, color contrast, target size and reflow at 320 pixels.</li>
+    </ul>
+
+    <h2>Known limitations</h2>
+    <ul>
+      <li>The app has not yet been tested by people who use screen readers such as NVDA, JAWS or VoiceOver.</li>
+      <li>Recipes are written by AI, so wording can be unclear or use abbreviations such as “tbsp” without explanation.</li>
+      <li>The safe-temperature source link goes to FoodSafety.gov, which we do not control.</li>
+    </ul>
+
+    <h2>Report a barrier</h2>
+    <p>If something in the app is hard or impossible to use, please tell the project team through the CNIT 11000 course and describe the page, what you were trying to do and the assistive technology you use. Students can also contact their school’s disability resources office for help.</p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>CNIT 11000 Capstone Project.</p>
+      <nav aria-label="Legal and accessibility">
+        <ul class="footer-links">
+          <li><a href="/privacy.html">Privacy notice</a></li>
+          <li><a href="/terms.html">Terms of use</a></li>
+          <li><a href="/accessibility.html" aria-current="page">Accessibility statement</a></li>
+        </ul>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
